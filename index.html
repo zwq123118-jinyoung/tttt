@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f8e8ed">
+<title>桃气记账</title>
+<style>
+:root{--bg:#fff8fa;--pink:#e9aebd;--deep:#b86f86;--soft:#f8e8ed;--ink:#493b40;--muted:#9b858d;--line:#f0dfe5;--green:#6c9c82;--red:#c87583}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#f9eaf0 0,#fff8fa 240px);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wrap{max-width:560px;margin:auto;padding:18px 16px 36px}.top{display:flex;justify-content:space-between;align-items:center;margin:8px 2px 18px}.brand{font-size:23px;font-weight:800;letter-spacing:1px}.sub{font-size:12px;color:var(--muted);margin-top:4px}.pill{border:1px solid #efd7df;background:#fff9fb;color:var(--deep);border-radius:30px;padding:8px 12px;font-size:12px}
+.balance{background:linear-gradient(135deg,#eab8c6,#d994aa);border-radius:24px;padding:22px;color:white;box-shadow:0 12px 28px #d99aaf45}.balance .label{font-size:13px;opacity:.9}.amount{font-size:35px;font-weight:800;margin:8px 0 18px;letter-spacing:.3px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#ffffff25;border:1px solid #ffffff35;border-radius:15px;padding:12px}.stat small{display:block;font-size:12px;opacity:.9}.stat b{display:block;font-size:18px;margin-top:5px}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}.action{border:0;border-radius:17px;background:white;padding:14px 6px;color:var(--ink);box-shadow:0 4px 15px #a56d7a12;font-size:14px;font-weight:700}.action span{display:block;font-size:22px;margin-bottom:5px}.action:active,.primary:active{transform:scale(.98)}
+.panel{background:#fff;border:1px solid #f4e7eb;border-radius:21px;padding:16px;margin-top:14px;box-shadow:0 5px 18px #a56d7a0b}.panelhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.panelhead h2{font-size:16px;margin:0}.month{border:1px solid var(--line);border-radius:10px;padding:7px 9px;color:var(--deep);background:#fff;font:inherit}
+.filters{display:flex;gap:7px;overflow:auto;padding:2px 0 12px}.filter{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 12px;color:var(--muted);font-size:12px}.filter.active{background:var(--soft);border-color:#edcbd6;color:var(--deep)}
+.item{display:flex;align-items:center;gap:11px;padding:12px 0;border-top:1px solid #f7edf0}.icon{width:39px;height:39px;border-radius:13px;background:#fbf0f3;display:grid;place-items:center;font-size:18px;flex-shrink:0}.details{min-width:0;flex:1}.details b{font-size:14px;display:block}.details small{font-size:11px;color:var(--muted);display:block;margin-top:4px}.money{text-align:right;font-size:15px;font-weight:750;white-space:nowrap}.money.expense{color:var(--ink)}.money.income{color:var(--green)}.money.refund{color:var(--deep)}.empty{text-align:center;color:var(--muted);padding:28px 5px;font-size:13px}
+.note{font-size:11px;color:var(--muted);line-height:1.6;margin:14px 4px}
+.modal{display:none;position:fixed;inset:0;background:#33232b66;z-index:5;align-items:flex-end;justify-content:center}.modal.show{display:flex}.sheet{background:#fff9fb;border-radius:25px 25px 0 0;width:100%;max-width:560px;padding:20px 18px calc(22px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}.sheethead{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.sheethead h3{margin:0;font-size:18px}.close{border:0;background:#f7e9ee;border-radius:50%;width:32px;height:32px;font-size:18px;color:var(--deep)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);background:#f6e9ee;padding:4px;border-radius:13px;margin-bottom:15px}.tab{border:0;background:transparent;padding:10px 3px;border-radius:10px;color:var(--muted);font-weight:700}.tab.active{background:white;color:var(--deep);box-shadow:0 2px 8px #9c65721a}
+label{display:block;font-size:12px;color:var(--muted);margin:12px 0 6px}input,select{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;background:white;color:var(--ink);font:inherit;outline:none}input:focus,select:focus{border-color:var(--pink)}.amountinput{font-size:25px;font-weight:800;letter-spacing:.5px}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.primary{width:100%;border:0;border-radius:14px;background:linear-gradient(135deg,#e9b2c1,#d88fa6);color:white;padding:14px;font-size:15px;font-weight:800;margin-top:18px}.danger{border:0;background:transparent;color:var(--red);padding:10px;font-size:12px}
+.toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#4d3b43;color:white;padding:10px 16px;border-radius:30px;font-size:12px;opacity:0;transition:.2s;z-index:9;pointer-events:none}.toast.show{opacity:1}
+.tools{display:flex;gap:8px}.tools button{border:1px solid var(--line);background:white;color:var(--deep);border-radius:10px;padding:7px 9px;font-size:11px}
+@media(min-width:560px){.wrap{padding-top:28px}.modal{align-items:center}.sheet{border-radius:25px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="top"><div><div class="brand">🌸 桃气记账</div><div class="sub">把每一笔小日子，都记得清清楚楚</div></div><div class="pill" id="today"></div></header>
+ <section class="balance">
+  <div class="label">本月结余</div><div class="amount" id="balance">¥0.00</div>
+  <div class="stats"><div class="stat"><small>本月收入</small><b id="income">¥0.00</b></div><div class="stat"><small>本月支出（已扣退款）</small><b id="expense">¥0.00</b></div></div>
+ </section>
+ <div class="actions">
+  <button class="action" onclick="openForm('expense')"><span>🛍️</span>记支出</button>
+  <button class="action" onclick="openForm('income')"><span>🌷</span>记收入</button>
+  <button class="action" onclick="openForm('refund')"><span>↩️</span>记退款</button>
+ </div>
+ <section class="panel">
+  <div class="panelhead"><h2>收支明细</h2><input class="month" type="month" id="month"></div>
+  <div class="filters"><button class="filter active" data-filter="all">全部</button><button class="filter" data-filter="expense">支出</button><button class="filter" data-filter="income">收入</button><button class="filter" data-filter="refund">退款</button></div>
+  <div id="list"></div>
+ </section>
+ <section class="panel">
+  <div class="panelhead"><h2>数据与备份</h2><div class="tools"><button onclick="exportData()">导出备份</button><button onclick="document.getElementById('importFile').click()">导入备份</button></div></div>
+  <div class="note">账目只保存在这台手机的浏览器本地，不会自动上传。建议定期点“导出备份”保存 JSON 文件；换手机或清理浏览器数据前先备份。</div>
+  <input type="file" id="importFile" accept="application/json,.json" hidden onchange="importData(event)">
+ </section>
+ <div class="note">小提示：在本页面向下滑动，可快速打开记账窗口。金额按“分”保存，显示两位小数；退款需关联原支出，累计退款不能超过原支出金额。</div>
+</div>
+<div class="modal" id="modal" onclick="if(event.target===this)closeForm()"><div class="sheet">
+ <div class="sheethead"><h3 id="formTitle">记一笔</h3><button class="close" onclick="closeForm()">×</button></div>
+ <div class="tabs"><button class="tab active" data-type="expense">支出</button><button class="tab" data-type="income">收入</button><button class="tab" data-type="refund">退款</button></div>
+ <form id="entryForm">
+  <label>金额（元）</label><input class="amountinput" id="amount" inputmode="decimal" placeholder="0.00" required autocomplete="off">
+  <div id="refundBox" style="display:none"><label>关联原支出</label><select id="refundFor"></select></div>
+  <div class="row"><div><label>分类</label><select id="category"></select></div><div><label>日期</label><input type="date" id="date" required></div></div>
+  <label>备注（选填）</label><input id="memo" maxlength="60" placeholder="例如：早餐、交通、工资到账">
+  <button class="primary" type="submit">保存这笔账</button>
+ </form>
+</div></div><div class="toast" id="toast"></div>
+<script>
+const KEY='taoqi-ledger-v1';let entries=load();let currentType='expense',filter='all',editing=null;
+const cats={expense:['餐饮','交通','购物','日用','娱乐','学习','医疗','其他'],income:['工资','兼职','红包','理财收益','其他'],refund:['购物退款','订单退款','其他退款']};
+const $=id=>document.getElementById(id);
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}
+function save(){localStorage.setItem(KEY,JSON.stringify(entries));render()}
+function cents(v){let n=Number(String(v).replace(/,/g,''));if(!Number.isFinite(n)||n<=0)return null;return Math.round((n+Number.EPSILON)*100)}
+function fmt(c){return '¥'+(c/100).toFixed(2)}
+function dateNow(){let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function monthNow(){return dateNow().slice(0,7)}
+function refunded(id){return entries.filter(x=>x.type==='refund'&&x.refundFor===id).reduce((s,x)=>s+x.cents,0)}
+function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2100)}
+function render(){
+ let m=$('month').value||monthNow();let monthEntries=entries.filter(x=>x.date.startsWith(m));
+ let inc=monthEntries.filter(x=>x.type==='income').reduce((s,x)=>s+x.cents,0);
+ let exp=monthEntries.filter(x=>x.type==='expense').reduce((s,x)=>s+x.cents,0);
+ let ref=monthEntries.filter(x=>x.type==='refund').reduce((s,x)=>s+x.cents,0);
+ $('income').textContent=fmt(inc);$('expense').textContent=fmt(Math.max(0,exp-ref));$('balance').textContent=fmt(inc-exp+ref);
+ let rows=monthEntries.filter(x=>filter==='all'||x.type===filter).sort((a,b)=>b.date.localeCompare(a.date)||b.created-b.created);
+ $('list').innerHTML=rows.length?rows.map(x=>{let icon=x.type==='expense'?'🧾':x.type==='income'?'💰':'↩️';let sign=x.type==='expense'?'-': '+';let label=x.type==='expense'?'支出':x.type==='income'?'收入':'退款';let extra=x.type==='refund'?' · 已关联原支出':'';return `<div class="item"><div class="icon">${icon}</div><div class="details"><b>${esc(x.category)}${x.memo?' · '+esc(x.memo):''}</b><small>${x.date} · ${label}${extra}</small></div><div class="money ${x.type}">${sign}${fmt(x.cents)}<div><button class="danger" onclick="removeEntry('${x.id}')">删除</button></div></div></div>`}).join(''):'<div class="empty">这个月还没有记录，点上方按钮记下第一笔吧 🌷</div>';
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function setType(t){currentType=t;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.type===t));$('formTitle').textContent=t==='expense'?'记一笔支出':t==='income'?'记一笔收入':'登记一笔退款';$('refundBox').style.display=t==='refund'?'block':'none';$('category').innerHTML=cats[t].map(c=>`<option>${c}</option>`).join('');if(t==='refund')fillRefunds()}
+function fillRefunds(){let opts=entries.filter(x=>x.type==='expense'&&refunded(x.id)<x.cents).sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<option value="${x.id}">${x.date} · ${esc(x.category)} · ${fmt(x.cents)}（已退${fmt(refunded(x.id))}）</option>`);$('refundFor').innerHTML=opts.join('')||'<option value="">暂无可退款的支出</option>'}
+function openForm(t){editing=null;$('entryForm').reset();$('date').value=dateNow();setType(t);$('modal').classList.add('show');setTimeout(()=>$('amount').focus(),120)}
+function closeForm(){$('modal').classList.remove('show')}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setType(b.dataset.type)));
+document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.filter;document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===b));render()}));
+$('entryForm').addEventListener('submit',e=>{e.preventDefault();let c=cents($('amount').value);if(!c){toast('请输入大于 0 的金额');return}let type=currentType,rf=null;if(type==='refund'){rf=$('refundFor').value;let original=entries.find(x=>x.id===rf);if(!original){toast('请先选择一笔原支出');return}if(c>original.cents-refunded(rf)){toast('退款金额超过这笔支出尚未退回的金额');return}}
+ entries.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random(),type,cents:c,category:$('category').value,date:$('date').value,memo:$('memo').value.trim(),refundFor:rf,created:Date.now()});save();closeForm();toast('已保存，金额精确到分')});
+function removeEntry(id){let x=entries.find(e=>e.id===id);if(!x)return;let linked=x.type==='expense'?entries.filter(e=>e.type==='refund'&&e.refundFor===id):[];let msg='确定删除这条记录吗？';if(linked.length)msg+='这笔支出关联了退款，删除时会一并删除 '+linked.length+' 条退款记录，避免账目失真。';if(!confirm(msg))return;entries=entries.filter(e=>e.id!==id&&!(x.type==='expense'&&e.type==='refund'&&e.refundFor===id));save();toast('已删除')}
+function exportData(){let blob=new Blob([JSON.stringify({app:'桃气记账',version:1,entries},null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='桃气记账备份-'+dateNow()+'.json';a.click();URL.revokeObjectURL(a.href);toast('备份文件已导出')}
+function importData(ev){let f=ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result),arr=Array.isArray(d)?d:d.entries;if(!Array.isArray(arr))throw 0;if(!confirm('导入会替换本机当前账目，建议先导出备份。确定继续吗？'))return;entries=arr.filter(x=>x&&['expense','income','refund'].includes(x.type)&&Number.isInteger(x.cents)&&x.cents>0);save();toast('导入完成')}catch(e){toast('文件格式不正确，未能导入')}finally{ev.target.value=''}};r.readAsText(f)}
+$('month').value=monthNow();$('month').addEventListener('change',render);$('today').textContent=dateNow();render();
+// Swipe down from the upper area of the app to open the quick-entry sheet.
+let startY=null;document.addEventListener('touchstart',e=>{if(e.touches.length===1)startY=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchend',e=>{if(startY!==null){let dy=e.changedTouches[0].clientY-startY;if(startY<95&&dy>95&&!$('modal').classList.contains('show'))openForm('expense')}startY=null},{passive:true});
+</script>
+</body></html>
